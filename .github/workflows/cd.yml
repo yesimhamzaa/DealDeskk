@@ -31,7 +31,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Publish the server image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: ./server
           push: true
@@ -40,7 +40,7 @@ jobs:
             ghcr.io/${{ env.OWNER }}/dealdesk-server:${{ github.event.workflow_run.head_sha }}
 
       - name: Publish the client image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: ./client
           push: true
