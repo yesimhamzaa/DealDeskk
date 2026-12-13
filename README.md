@@ -38,8 +38,11 @@ npm install
 npm run dev            # http://localhost:5173
 ```
 
-### Option C: Vercel demo (interface only)
-The `client` folder deploys to Vercel as a **demo**: Vercel cannot hold WebSocket connections, so `client/vercel.json` builds with `VITE_DEMO=true` and the React app talks to a small in-browser stand-in for the server (`client/src/demo/`) with sample data saved in the browser. Log in with `manager@demo.com` or `agent@demo.com` (password `demo1234`). In Vercel choose **Root Directory = client**.
+### Option C: Public deployment (Vercel + Render + MongoDB Atlas)
+- **Database:** MongoDB Atlas (free M0 cluster). Copy its connection string.
+- **Backend:** Render web service, Root Directory `server`, build `npm ci`, start `npm start`. Environment: `MONGO_URI` (Atlas string), `JWT_SECRET` (long random text), `CLIENT_ORIGIN` (the Vercel address, no trailing slash). Check `/api/health`.
+- **Frontend:** Vercel project, Root Directory `client`. Environment: `VITE_API_URL` = the Render address. WebSockets connect straight to Render (Vercel cannot hold them open).
+- **Demo-only build (no backend):** set `VITE_DEMO=true` in Vercel instead. Data then lives in each browser (`client/src/demo/`); log in with `manager@demo.com` or `agent@demo.com` (password `demo1234`).
 
 ### Try it (2 browsers)
 1. Browser 1: register "Sara" with agency "Prime Estates" (she becomes **manager**).

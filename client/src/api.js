@@ -1,17 +1,20 @@
 // All HTTP communication with the server lives in this file.
-// The base URL is empty: the dev proxy (Vite) or Nginx forwards /api to Node.
+// The base URL is empty by default: the dev proxy (Vite) or Nginx forwards /api to Node.
+// For a public deployment (frontend on Vercel, backend on Render) set VITE_API_URL
+// to the backend address, for example https://dealdesk-api.onrender.com
 import { demoRequest } from "./demo/demoServer.js";
 
 // True only for the Vercel build (VITE_DEMO=true): there is no server there,
 // so requests are answered by the in-browser demo server instead.
 export const DEMO = (import.meta.env || {}).VITE_DEMO === "true"; // import.meta.env only exists inside Vite
+export const API_URL = (((import.meta.env || {}).VITE_API_URL) || "").replace(/\/+$/, ""); // "" = same origin
 
 // Core helper: sends a request, attaches the JWT, throws if the server says no.
 async function request(path, method = "GET", body) {
   const token = localStorage.getItem("token");
   if (DEMO) return demoRequest(path, method, body);
 
-  const response = await fetch(path, {
+  const response = await fetch(API_URL + path, {
     method,
     headers: {
       "Content-Type": "application/json",
