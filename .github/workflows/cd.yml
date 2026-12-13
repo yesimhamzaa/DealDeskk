@@ -1,0 +1,49 @@
+name: CD
+
+# Continuous delivery: when CI has passed on the main branch, build the two Docker
+# images again and publish them to GitHub's container registry (ghcr.io).
+# It runs in its own workflow, so a delivery problem can never hide a CI result.
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+
+jobs:
+  publish-images:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}   # only code that passed CI
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write                       # lets the built-in token push images
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}   # the exact commit CI tested
+
+      - name: Image names must be lower case
+        run: echo "OWNER=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_ENV"
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish the server image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./server
+          push: true
+          tags: |
+            ghcr.io/${{ env.OWNER }}/dealdesk-server:latest
+            ghcr.io/${{ env.OWNER }}/dealdesk-server:${{ github.event.workflow_run.head_sha }}
+
+      - name: Publish the client image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./client
+          push: true
+          tags: |
+            ghcr.io/${{ env.OWNER }}/dealdesk-client:latest
+            ghcr.io/${{ env.OWNER }}/dealdesk-client:${{ github.event.workflow_run.head_sha }}
